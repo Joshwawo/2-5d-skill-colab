@@ -1,0 +1,25 @@
+# Secrets & local config
+.env
+.env.*
+*.key
+*.pem
+
+# Projects, media & build artifacts
+shorts/
+_draft/
+_final/
+_prova/
+*.zip
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.jpg
+*.png
+
+# Python & OS
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
