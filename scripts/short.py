@@ -18,6 +18,7 @@ import argparse, ctypes, glob, hashlib, json, os, re, shutil, subprocess as sp, 
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+KITS = os.path.join(os.path.dirname(HERE), "kits")
 HOME = os.path.abspath(os.environ.get("SHORTS_HOME") or os.path.join(os.path.expanduser("~"), ".2-5d-skill"))
 ENG = os.path.join(HOME, "engine"); MOT = os.path.join(ENG, "motor")
 COMMIT = "684de45f493fdefe72446da9e629aa25aa410715"
@@ -41,6 +42,9 @@ _ENV_ALLOW = ("PATH", "HOME", "USERPROFILE", "SystemRoot", "windir", "WINDIR", "
 def _base_env(extra=None):
     env = {k: os.environ[k] for k in _ENV_ALLOW if k in os.environ}
     env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    if os.path.isdir(KITS):
+        env["SHORTS_KITS"] = KITS
+        env["PYTHONPATH"] = KITS + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
     if extra: env.update(extra)
     return env
 ENV = _base_env()
@@ -93,6 +97,7 @@ GPU_PATCH = """
         if not achou: os.environ['CPU']='1'
     sc.render.engine='CYCLES'"""
 def patch():
+    replace_once(os.path.join(MOT, "cena3.py"), "sys.path[:0]=[D,H]", "sys.path[:0]=[D,H]+([os.environ['SHORTS_KITS']] if os.environ.get('SHORTS_KITS') else [])", "SHORTS_KITS")
     f = os.path.join(MOT, "refina.py")
     replace_once(f, "p.compute_device_type='METAL'; p.get_devices(); [setattr(d,'use',d.type=='METAL') for d in p.devices]; sc.render.engine='CYCLES'", GPU_PATCH, "2-5d-skill")
     replace_once(f, "                if u_: [setattr(d,'use',d.type==t_) for d in p.devices]; achou=True; break\n        if not achou: os.environ['CPU']='1'",
